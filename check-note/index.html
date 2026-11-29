@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="할 일을 목록별로 정리하고 진행률을 확인하는 체크리스트">
+<title>체크노트</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy/Paperlogy.css">
+<link rel="stylesheet" href="./style.css">
+<script src="./app.js" defer></script>
+</head>
+<body>
+<div class="layout">
+<aside>
+<div class="brand"><span>✓</span><div>체크노트</div></div>
+<nav aria-label="체크리스트">
+<button id="all" class="nav-button" type="button"><span aria-hidden="true">▤</span>전체 항목<b id="total"></b></button>
+<div class="nav-title">내 목록<button id="new-list" type="button" aria-label="새 목록">＋</button></div>
+<div id="lists"></div>
+</nav>
+<div class="sidebar-foot">이 브라우저에 자동 저장</div>
+</aside>
+<main>
+<header><p id="date"></p><div class="account-tools"><button id="sync-now" type="button" hidden>동기화</button><button id="account-button" type="button" disabled>로그인</button></div></header>
+<div class="content">
+<section class="hero" aria-labelledby="heading">
+<div><h1 id="heading">전체 항목</h1><p id="summary" aria-live="polite"></p></div>
+<div class="progress-wrap"><strong id="percent"></strong><progress id="progress" max="100" value="0" aria-label="목록 완료율"></progress></div>
+</section>
+<section aria-labelledby="tasks-heading" class="task-section">
+<div class="section-head"><h2 id="tasks-heading">할 일</h2><button type="button" id="add-task" class="primary">＋ 항목 추가</button></div>
+<div id="filters" class="filters" role="group" aria-label="완료 상태"><button type="button" data-filter="all">전체</button><button type="button" data-filter="open">미완료</button><button type="button" data-filter="done">완료</button></div>
+<ul id="tasks"></ul>
+<p id="empty" hidden></p>
+</section>
+<p id="save-status" role="status"></p>
+<p id="cloud-status" role="status"></p>
+</div>
+</main>
+</div>
+<dialog id="editor">
+<form id="editor-form">
+<h2 id="dialog-title"></h2>
+<label for="name">이름</label><input id="name" required maxlength="100" autocomplete="off">
+<div id="category-field"><label for="category">목록</label><select id="category"></select></div>
+<div class="actions"><button id="cancel" type="button">취소</button><button class="primary" type="submit">저장</button></div>
+</form>
+</dialog>
+<dialog id="login-dialog" aria-labelledby="login-title">
+<form id="login-form">
+<h2 id="login-title">계정 로그인</h2>
+<label for="email">이메일</label><input id="email" type="email" required autocomplete="username">
+<label for="password">비밀번호</label><input id="password" type="password" required autocomplete="current-password">
+<p id="login-error" role="status"></p>
+<div class="actions"><button id="login-cancel" type="button">취소</button><button class="primary" type="submit">로그인</button></div>
+</form>
+</dialog>
+<script type="module" src="./cloud.js"></script>
+</body>
+</html>

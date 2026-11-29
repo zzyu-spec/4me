@@ -8,7 +8,7 @@ export function build() {
   rmSync(output, {recursive:true, force:true});
   mkdirSync(output, {recursive:true});
   // Preserve public paths, service-worker scopes, installed apps and browser storage.
-  for (const [source, target] of [['harugyeol',''], ['shared',''], ['arnit','taste-drawer'], ['damlog','damlog']]) {
+  for (const [source, target] of [['harugyeol',''], ['shared',''], ['arnit','taste-drawer'], ['damlog','damlog'], ['check-note','check-note']]) {
     const directory = path.join(root, source);
     for (const entry of readdirSync(directory)) {
       cpSync(path.join(directory,entry), path.join(output,target,entry), {recursive:true});

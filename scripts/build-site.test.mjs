@@ -12,7 +12,7 @@ function walk(directory) {
 test('every service file retains its exact bytes and previous public path', () => {
   const output=build();
   let count=0;
-  for (const [source,target] of [['harugyeol',''],['shared',''],['arnit','taste-drawer'],['damlog','damlog']]) {
+  for (const [source,target] of [['harugyeol',''],['shared',''],['arnit','taste-drawer'],['damlog','damlog'],['check-note','check-note']]) {
     for (const file of walk(path.join(root,source))) {
       const relative=path.relative(path.join(root,source),file);
       if(!(source==='damlog'&&relative==='index.html'))assert.deepEqual(readFileSync(path.join(output,target,relative)),readFileSync(file),relative);
@@ -32,7 +32,7 @@ test('every service file retains its exact bytes and previous public path', () =
   const account=readFileSync(path.join(output,'damrok/releases',release.version,'account.mjs'),'utf8');
   assert(account.includes('../../../firebase-vendor.js?v='+release.version));
   assert(readFileSync(path.join(output,'damrok/releases',release.version,'style.css'),'utf8').includes('../../../taste-drawer/fonts/ArnitUI.woff2?v='+release.version));
-  for (const publicPath of ['index.html','sw.js','firebase-vendor.js','firebase-config.json','firebase-context.mjs','ledger/account.mjs','taste-drawer/index.html','taste-drawer/sw.js','damrok/index.html','damrok/account.mjs','functions/reminder-model.js']) {
+  for (const publicPath of ['index.html','sw.js','firebase-vendor.js','firebase-config.json','firebase-context.mjs','ledger/account.mjs','taste-drawer/index.html','taste-drawer/sw.js','damrok/index.html','damrok/account.mjs','functions/reminder-model.js','check-note/index.html','check-note/cloud.js']) {
     assert(statSync(path.join(output,publicPath)).isFile(),publicPath);
   }
 });

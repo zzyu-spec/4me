@@ -61,6 +61,20 @@ service cloud.firestore {
         allow delete: if false;
       }
     }
+    match /users/{uid}/checkNote/current {
+      function validChecklist() {
+        return request.resource.data.keys().hasOnly(['revision', 'payload'])
+          && request.resource.data.revision is int
+          && request.resource.data.payload is string
+          && request.resource.data.payload.size() <= 750000;
+      }
+      allow read: if owner(uid);
+      allow create: if owner(uid) && validChecklist()
+        && request.resource.data.revision == 1;
+      allow update: if owner(uid) && validChecklist()
+        && request.resource.data.revision == resource.data.revision + 1;
+      allow delete: if false;
+    }
     match /{document=**} {
       allow read, write: if false;
     }
