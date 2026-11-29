@@ -92,8 +92,8 @@ async function start() {
   const app = sdk.getApps().find(item => item.name === name) ?? sdk.initializeApp(config, name);
   auth = sdk.getAuth(app);
   await sdk.setPersistence(auth, sdk.browserLocalPersistence);
-  db = sdk.getFirestore(app, 'arnit');
-  sdk.onAuthStateChanged(auth, user => {
+  db = sdk.initializeFirestore(app, {}, 'arnit');
+  auth.onAuthStateChanged(user => {
     clearTimeout(timer);
     const uid = user?.emailVerified ? user.uid : null;
     account = uid ? {
