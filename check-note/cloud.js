@@ -11,6 +11,13 @@ let auth;
 let db;
 let timer;
 
+function hasContent(snapshot) {
+  const baseline = snapshot.lists.length === 1 && snapshot.lists[0].id === 'general'
+    && ['미분류', '기본 목록'].includes(snapshot.lists[0].name)
+    && !snapshot.lists[0].updatedAt;
+  return !baseline || Boolean(snapshot.tasks.length || snapshot.categories?.length);
+}
+
 function scheduleSync() {
   if (!account || account.applying) return;
   clearTimeout(timer);
@@ -31,9 +38,9 @@ async function sync() {
     const snap = await sdk.getDocFromServer(ref);
     if (session !== account) return;
     const remote = snap.exists() ? snap.data() : null;
-    if (!base && !remote && !JSON.parse(local).tasks.length && JSON.parse(local).lists.length === 1) {
+    if (!base && !remote && !hasContent(JSON.parse(local))) {
       const guest = JSON.parse(localStorage.getItem('check-note-v1') || 'null');
-      if (guest && (guest.tasks.length || guest.lists.length > 1)
+      if (guest && hasContent(guest)
           && confirm('이 브라우저의 체크리스트를 현재 계정으로 가져올까요?')) {
         checklist.replace(JSON.stringify(guest));
         return;
@@ -41,7 +48,7 @@ async function sync() {
     }
     if (checklist.snapshot() !== local) return;
     const localChanged = base ? local !== base.payload
-      : JSON.parse(local).tasks.length > 0 || JSON.parse(local).lists.length !== 1;
+      : hasContent(JSON.parse(local));
     const remoteChanged = remote && remote.revision !== base?.revision;
     if (remoteChanged && localChanged && remote.payload !== local) {
       status('이 기기와 계정의 기록이 모두 바뀌었어요. 두 기록을 각각 유지했습니다.');
