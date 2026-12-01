@@ -3,47 +3,57 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="할 일을 목록별로 정리하고 진행률을 확인하는 체크리스트">
+<meta name="description" content="할 일을 카테고리별로 정리하는 체크리스트">
 <title>체크노트</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy/Paperlogy.css">
-<link rel="stylesheet" href="./style.css">
-<script src="./app.js" defer></script>
+<link rel="stylesheet" href="./style.css?v=compact-1">
+<script src="./app.js?v=compact-1" defer></script>
 </head>
 <body>
-<div class="layout">
-<aside>
-<div class="brand"><span>✓</span><div>체크노트</div></div>
-<nav aria-label="체크리스트">
-<button id="all" class="nav-button" type="button"><span aria-hidden="true">▤</span>전체 항목<b id="total"></b></button>
-<div class="nav-title">내 목록<button id="new-list" type="button" aria-label="새 목록">＋</button></div>
-<div id="lists"></div>
-</nav>
-<div class="sidebar-foot">이 브라우저에 자동 저장</div>
-</aside>
+<div class="workspace">
+<header class="topbar">
+  <div class="brand"><span aria-hidden="true">✓</span>체크노트</div>
+  <div class="account-tools"><button id="sync-now" type="button" hidden>동기화</button><button id="account-button" type="button" disabled>로그인</button></div>
+</header>
 <main>
-<header><p id="date"></p><div class="account-tools"><button id="sync-now" type="button" hidden>동기화</button><button id="account-button" type="button" disabled>로그인</button></div></header>
-<div class="content">
-<section class="hero" aria-labelledby="heading">
-<div><h1 id="heading">전체 항목</h1><p id="summary" aria-live="polite"></p></div>
-<div class="progress-wrap"><strong id="percent"></strong><progress id="progress" max="100" value="0" aria-label="목록 완료율"></progress></div>
-</section>
-<section aria-labelledby="tasks-heading" class="task-section">
-<div class="section-head"><h2 id="tasks-heading">할 일</h2><button type="button" id="add-task" class="primary">＋ 항목 추가</button></div>
-<div id="filters" class="filters" role="group" aria-label="완료 상태"><button type="button" data-filter="all">전체</button><button type="button" data-filter="open">미완료</button><button type="button" data-filter="done">완료</button></div>
-<ul id="tasks"></ul>
-<p id="empty" hidden></p>
-</section>
-<p id="save-status" role="status"></p>
-<p id="cloud-status" role="status"></p>
-</div>
+  <section class="task-section" aria-labelledby="tasks-heading">
+    <div class="section-head">
+      <div><h1 id="tasks-heading">할 일</h1><p id="date"></p></div>
+      <button type="button" id="add-task" class="primary">＋ 할 일 추가</button>
+    </div>
+    <div class="calendar" aria-label="할 일 달력">
+      <div class="calendar-header"><button type="button" id="previous-month" aria-label="이전 달">‹</button><h2 id="calendar-month"></h2><button type="button" id="next-month" aria-label="다음 달">›</button><button type="button" id="calendar-today">오늘</button></div>
+      <div id="calendar-days" class="calendar-days" role="group" aria-label="날짜 선택"></div>
+    </div>
+    <div class="period-tabs" id="period-tabs" role="group" aria-label="할 일 표시 기간"><button type="button" data-period="day">일별</button><button type="button" data-period="week">주간</button><button type="button" data-period="month">월간</button><button type="button" data-period="deadline">마감일</button><button type="button" data-period="undated">날짜 없음</button></div>
+    <div class="category-label"><h2>카테고리</h2><div class="category-tools"><button id="edit-list" type="button" hidden>이름 변경</button><button id="new-list" type="button">＋ 카테고리</button></div></div>
+    <nav class="categories" aria-label="할 일 카테고리">
+      <button id="all" class="category-chip" type="button" aria-pressed="true">전체</button>
+      <div id="lists"></div>
+    </nav>
+    <div class="list-toolbar">
+      <div id="filters" class="filters" role="group" aria-label="완료 상태"><button type="button" data-filter="all">모두 보기</button><button type="button" data-filter="open">미완료</button><button type="button" data-filter="done">완료</button></div>
+      <p id="summary" aria-live="polite"></p>
+    </div>
+    <ul id="tasks"></ul>
+    <p id="empty" hidden></p>
+  </section>
+  <p id="save-status" role="status"></p>
+  <p id="cloud-status" role="status"></p>
 </main>
 </div>
-<dialog id="editor">
+<dialog id="editor" aria-labelledby="dialog-title">
 <form id="editor-form">
 <h2 id="dialog-title"></h2>
 <label for="name">이름</label><input id="name" required maxlength="100" autocomplete="off">
-<div id="category-field"><label for="category">목록</label><select id="category"></select></div>
-<div class="actions"><button id="cancel" type="button">취소</button><button class="primary" type="submit">저장</button></div>
+<div id="category-field"><label for="category">카테고리</label><select id="category"></select></div>
+<div id="schedule-fields">
+<label for="task-period">할 일 기간</label>
+<select id="task-period"><option value="">날짜 없음</option><option value="day">하루</option><option value="week">한 주</option><option value="month">한 달</option></select>
+<div id="task-date-field" hidden><label for="task-date" id="task-date-label">날짜</label><input id="task-date" type="date"></div>
+<label for="deadline">마감일 <small>(선택)</small></label><input id="deadline" type="date">
+</div>
+<div class="actions"><button id="delete-task" type="button" hidden>삭제</button><button id="cancel" type="button">취소</button><button class="primary" type="submit">저장</button></div>
 </form>
 </dialog>
 <dialog id="login-dialog" aria-labelledby="login-title">
