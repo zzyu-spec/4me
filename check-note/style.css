@@ -75,9 +75,9 @@ progress::-moz-progress-bar { background: var(--pink); }
 .item { display: flex; align-items: center; gap: 9px; min-height: 44px; border-bottom: 1px solid var(--line); }
 .item-title { flex: 1; min-width: 0; text-align: left; overflow-wrap: anywhere; padding-inline: 2px; }
 .item.done .item-title { color: var(--secondary); text-decoration: line-through; text-decoration-color: var(--muted); }
-.item input { appearance: none; width: 19px; height: 19px; border: 1px solid var(--muted); border-radius: 5px; margin: 0; flex: none; cursor: pointer; }
+.item input { appearance: none; display: grid; place-items: center; width: 19px; height: 19px; border: 1px solid var(--muted); border-radius: 5px; margin: 0; flex: none; cursor: pointer; }
 .item input:checked { background: var(--pink); border-color: var(--pink); }
-.item input:checked::after { content: ''; display: block; width: 8px; height: 4px; border: solid #5a3834; border-width: 0 0 2px 2px; transform: translate(4px, 4px) rotate(-45deg); }
+.item input:checked::after { content: ''; display: block; width: 8px; height: 4px; border: solid #5a3834; border-width: 0 0 2px 2px; transform: translateY(-1px) rotate(-45deg); }
 .group { margin-top: 15px; }
 .empty { color: var(--secondary); padding: 23px 5px; line-height: 1.55; }
 .menu { position: relative; flex: none; }
