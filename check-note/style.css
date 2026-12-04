@@ -119,3 +119,23 @@ dialog .item-link { display: inline-block; margin-top: 5px; color: var(--brown);
   .workspace.detail-open .detail { display: block; }
   .mobile-back { display: inline-flex; margin-bottom: 10px; }
 }
+
+.item-editor { padding: 19px 20px; }
+.item-editor h2 { font-size: 1.125rem; }
+.item-editor .item-extra { margin-top: 10px; }
+.item-editor .item-extra summary {
+  color: var(--secondary);
+  font-size: .875rem;
+  padding: 8px 0;
+}
+.item-editor .optional-label {
+  margin-left: 7px;
+  font-size: .75rem;
+  color: var(--secondary);
+}
+.item-editor .item-extra[open] { border-top: 1px solid var(--line); }
+.item-editor .item-extra label { font-size: .8125rem; color: var(--secondary); }
+.item-editor input, .item-editor select, .item-editor textarea { font-size: max(16px, 1rem); }
+.item-editor .actions { margin-top: 10px; }
+.item-editor .actions button { min-height: 40px; font-size: .875rem; }
+.item-editor #editor-cancel { border-color: transparent; color: var(--secondary); }

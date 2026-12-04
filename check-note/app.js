@@ -505,7 +505,8 @@ function select(name, options, value = '') {
   return field;
 }
 
-function openEditor(title, fields, onSubmit) {
+function openEditor(title, fields, onSubmit, itemEditor = false) {
+  editor.classList.toggle('item-editor', itemEditor);
   editorSession = { onSubmit, key };
   byId('editor-title').textContent = title;
   byId('editor-fields').replaceChildren(...fields);
@@ -607,8 +608,11 @@ function editItem(list, task) {
   const name = input('name', task?.name);
   name.required = true;
   const extra = node('details');
-  extra.append(node('summary', '', '메모 · 가격 · 링크 · 사진 · 날짜'));
-  extra.open = Boolean(task && (task.note || task.price || task.link || task.photo || task.date || task.deadline));
+  extra.className = 'item-extra';
+  const summary = node('summary', '', '세부 정보');
+  summary.append(node('span', 'optional-label', '선택'));
+  extra.append(summary);
+  extra.addEventListener('invalid', () => { extra.open = true; }, true);
   const availableLists = data.lists.filter(entry => !entry.trashed || entry === list);
   const destination = select('listId', availableLists.map(entry => [entry.id, listName(entry)]), list.id);
   const groupOptions = entry => [['', '그룹 없음'], ...groups(entry).map(group => [group.id, group.name])];
@@ -630,6 +634,9 @@ function editItem(list, task) {
   const period = select('period', [['', '날짜 없음'], ['day', '하루'], ['week', '한 주'], ['month', '한 달']], task?.period);
   const date = input('date', task?.date, 'date');
   const deadline = input('deadline', task?.deadline, 'date');
+  if (groups(list).length || (task && availableLists.some(entry => groups(entry).length))) {
+    extra.append(field('그룹', group));
+  }
   extra.append(field('메모', note), field('가격', price), field('링크', link));
   if (safeLink(task?.link)) {
     const anchor = node('a', 'item-link', '링크 열기');
@@ -658,13 +665,14 @@ function editItem(list, task) {
     extra.append(node('p', 'error', '마감일이 지났어요.'));
   }
   if (task && !readOnly && availableLists.length > 1) extra.append(field('리스트 이동', destination));
-  const fields = [field('항목 이름', name), field('그룹', group), extra];
+  name.autocomplete = 'off';
+  const fields = [field('항목 이름', name), extra];
   if (readOnly) for (const element of [name, group, ...extra.querySelectorAll('input, select, textarea')]) element.disabled = true;
   openEditor(task ? (readOnly ? '항목 상세' : '항목 수정') : '새 항목', fields, readOnly ? null : async (form, session) => {
     const target = availableLists.find(entry => entry.id === form.get('listId')) ?? list;
     const entry = {
       ...task, id: task?.id ?? newId(), listId: target.id, name: cleanName(form.get('name')),
-      done: task?.done ?? false, groupId: form.get('groupId'), note: form.get('note').trim(),
+      done: task?.done ?? false, groupId: form.get('groupId') ?? task?.groupId ?? '', note: form.get('note').trim(),
       price: form.get('price').trim(), period: form.get('period'),
       date: form.get('period') ? form.get('date') : '', deadline: form.get('deadline')
     };
@@ -684,7 +692,7 @@ function editItem(list, task) {
     }
     if (target !== list) target.updatedAt = new Date().toISOString();
     save(list);
-  });
+  }, true);
 }
 
 byId('editor-form').addEventListener('submit', async event => {
