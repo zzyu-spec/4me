@@ -610,7 +610,6 @@ function editItem(list, task) {
   const extra = node('details');
   extra.className = 'item-extra';
   const summary = node('summary', '', '세부 정보');
-  summary.append(node('span', 'optional-label', '선택'));
   extra.append(summary);
   extra.addEventListener('invalid', () => { extra.open = true; }, true);
   const availableLists = data.lists.filter(entry => !entry.trashed || entry === list);
