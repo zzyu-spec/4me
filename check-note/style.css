@@ -10,7 +10,6 @@
   --muted: #A48E85;
   --secondary: #806a61;
   --line: #E8DCD6;
-  --serif: "Noto Serif KR", "Batang", Georgia, serif;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -22,7 +21,7 @@ button:hover, summary:hover { background: var(--sidebar); }
 button:disabled { opacity: .55; cursor: default; }
 :focus-visible { outline: 2px solid var(--brown); outline-offset: 2px; }
 h1, h2, h3, p, ul { margin: 0; }
-h1, .detail h2, dialog h2 { font-family: var(--serif); letter-spacing: -.035em; }
+h1, .detail h2, dialog h2 { letter-spacing: -.035em; }
 h1 { font-size: clamp(1.1rem, 2vw, 1.4rem); }
 svg { width: 17px; height: 17px; flex: none; }
 .icon-text { display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
