@@ -8,7 +8,7 @@ const docs0={[PATH]:{revision:3,payload:JSON.stringify(old),assetIds:[],updated_
  const make=async(user,docs,opt={})=>{const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2,...opt});await seedAccount(c,user,docs);const p=await c.newPage();p.on('pageerror',e=>errors.push(e.message));await p.goto(URL_);return p};
  const docs=p=>p.evaluate(()=>JSON.parse(localStorage.getItem('test-firebase-docs')));
  const put=(p,d)=>p.evaluate(d=>localStorage.setItem('test-firebase-docs',JSON.stringify(d)),d);
- const saved=p=>p.waitForFunction(()=>document.querySelector('#status').textContent==='계정에 저장됨');
+ const saved=p=>p.waitForFunction(()=>document.querySelector('#app').dataset.phase==='saved'&&document.querySelector('#status').textContent==='');
  const names=p=>p.locator('#list .t').allTextContents();
  const settle=async p=>{await p.waitForTimeout(1500);await saved(p)};
  const lib0=async q=>JSON.parse((await docs(q))[PATH].payload);

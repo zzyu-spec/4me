@@ -154,14 +154,15 @@ $('gdel').onclick=async()=>{
   if(await change(s=>{const t=s.groups.find(x=>x.id===id);if(t){t.deletedAt=stamp();t.updatedAt=stamp()}}))$('gdlg').close();
 };
 
-const LABEL={connecting:'계정 연결 중',pending:'저장 대기 중',syncing:'저장 중',saved:'계정에 저장됨',offline:'오프라인, 이 기기에 저장됨',error:'계정 저장 확인 필요',conflict:'저장 내용 충돌'};
+// 정상 저장 중에는 아무것도 표시하지 않고, 확인이 필요한 상태만 표시한다.
+const LABEL={offline:'오프라인, 이 기기에 저장됨',error:'계정 저장 확인 필요',conflict:'저장 내용 충돌'};
 function notice(){
   const phase=cloud.phase,show=failure||phase==='error'||phase==='conflict';
   $('notice').hidden=!show;
   $('notice-text').textContent=failure||(phase==='conflict'?'다른 기기의 기록과 내용이 다릅니다.':cloud.message);
   $('notice-action').textContent=phase==='conflict'?'선택':'재시도';
 }
-function onStatus(phase){$('status').textContent=LABEL[phase]||'';notice();if(store&&!current)draw()}
+function onStatus(phase){$('status').textContent=LABEL[phase]||'';$('app').dataset.phase=phase;notice();if(store&&!current)draw()}
 $('notice-action').onclick=()=>{failure='';if(cloud.phase==='conflict')showConflict();else cloud.sync();notice()};
 function showConflict(){
   if(!cloud.conflict)return;
