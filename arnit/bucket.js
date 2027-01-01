@@ -31,7 +31,7 @@ function draw(){
   const home=!g,list=home?lists(s):items(s,g),waiting=home&&!list.length&&['checking','connecting','syncing'].includes(cloud.phase);
   $('app').classList.toggle('home',home);
   for(const id of ['back','more','count'])$(id).hidden=home;
-  for(const id of ['arnit','logout'])$(id).hidden=!home;
+  $('logout').hidden=!home;
   $('add').setAttribute('aria-label',home?'버킷리스트 추가':'항목 추가');
   named($('title'),home?'버킷리스트':g.title);document.title=home?'버킷리스트':g.title;
   $('count').textContent=home?'':ratio(list);
@@ -64,7 +64,7 @@ $('back').onclick=()=>{location.hash=''};
 $('more').onclick=()=>{const g=find(store.state,current);if(g)openGroup(g)};
 $('close').onclick=()=>$('dlg').close();
 $('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
-$('del').onclick=async()=>{const id=edit;if(await change(s=>{const t=s.items.find(x=>x.id===id);if(t){t.deletedAt=stamp();t.updatedAt=stamp()}}))$('dlg').close()};
+$('del').onclick=async()=>{const id=edit;if(!confirm('이 항목을 삭제하시겠습니까? 복원할 수 없습니다.'))return;if(await change(s=>{const t=s.items.find(x=>x.id===id);if(t){t.deletedAt=stamp();t.updatedAt=stamp()}}))$('dlg').close()};
 $('form').onsubmit=async e=>{
   e.preventDefault();
   const title=$('f-name').value.trim(),note=$('f-sub').value.trim(),targetMonth=Number($('f-when').value)||null,id=edit,target=current;
@@ -96,7 +96,7 @@ $('gform').onsubmit=async e=>{
   $('gsave').disabled=false;if(!ok)return;$('gdlg').close();if(made)go(made.id);
 };
 $('gdel').onclick=async()=>{
-  const id=$('gdlg').dataset.id,g=find(store.state,id);if(!g||!confirm(`'${g.title}' 버킷리스트를 삭제하시겠습니까? 항목 ${items(store.state,g).length}개가 이 화면에서 사라집니다. Arnit 휴지통에서 복원할 수 있습니다.`))return;
+  const id=$('gdlg').dataset.id,g=find(store.state,id);if(!g||!confirm(`'${g.title}' 버킷리스트를 삭제하시겠습니까? 항목 ${items(store.state,g).length}개도 함께 삭제되며 복원할 수 없습니다.`))return;
   if(await change(s=>{const t=s.groups.find(x=>x.id===id);if(t){t.deletedAt=stamp();t.updatedAt=stamp()}}))$('gdlg').close();
 };
 
@@ -112,7 +112,7 @@ $('notice-action').onclick=()=>{failure='';if(cloud.phase==='conflict')showConfl
 function showConflict(){
   if(!cloud.conflict)return;
   const sum=s=>{const g=s?lists(s):[];return `버킷리스트 ${g.length}개, 항목 ${g.reduce((n,x)=>n+items(s,x).length,0)}개`};
-  $('ctext').textContent=`계정: ${sum(cloud.conflict.library)}. 이 기기: ${sum(store.state)}. 선택한 내용은 Arnit의 다른 기록에도 적용되며, 선택하지 않은 기록은 Arnit 설정의 백업에 보관됩니다.`;
+  $('ctext').textContent=`계정: ${sum(cloud.conflict.library)}. 이 기기: ${sum(store.state)}. 같은 계정의 Arnit 기록에도 함께 적용됩니다.`;
   if(!$('conflict').open)$('conflict').showModal();
 }
 $('conflict').onclick=async e=>{
@@ -127,7 +127,7 @@ $('login-form').onsubmit=async e=>{
   e.preventDefault();const f=e.target,button=f.querySelector('button');button.disabled=true;$('login-status').textContent='로그인 중';
   try{await cloud.login(f.elements.email.value.trim(),f.elements.password.value);f.reset()}catch(error){$('login-status').textContent=cloud.friendly(error)}finally{button.disabled=false}
 };
-$('logout').onclick=async()=>{if(confirm('로그아웃하시겠습니까? 같은 브라우저의 하루결과 Arnit에서도 로그아웃됩니다.'))await cloud.logout()};
+$('logout').onclick=async()=>{if(confirm('로그아웃하시겠습니까? 같은 브라우저에서 하루결 계정을 쓰는 다른 사이트도 로그아웃됩니다.'))await cloud.logout()};
 
 async function onAuth(user,message){
   const turn=++epoch,previous=store;store=null;failure='';

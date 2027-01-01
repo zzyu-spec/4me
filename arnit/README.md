@@ -71,4 +71,4 @@ node taste-drawer/tests/forms.cjs
 
 ## 버킷리스트
 
-`bucket.html`은 버킷리스트를 여러 개 만들고 순번 목록으로 관리하는 화면입니다. 아르닛과 같은 계정 보관함을 쓰며 이 화면에서 만든 서랍에는 `view:'simple'`을 기록합니다. 목표 시기는 `targetMonth`(1~12)에 기록합니다. 테스트: `_site`를 만든 뒤 `taste-drawer/tests/server.cjs`를 실행하고 `node arnit/tests/bucket.cjs`.
+`bucket.html`은 버킷리스트를 여러 개 만들고 순번 목록으로 관리하는 화면입니다. 아르닛과 같은 계정 보관함을 쓰며 이 화면에서 만든 서랍에는 `view:'simple'`을 기록하며, 아르닛 화면에서는 숨깁니다. 목표 시기는 `targetMonth`(1~12)에 기록합니다. 테스트: `_site`를 만든 뒤 `taste-drawer/tests/server.cjs`를 실행하고 `node arnit/tests/bucket.cjs`.

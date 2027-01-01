@@ -35,7 +35,7 @@ const docs0={[PATH]:{revision:3,payload:JSON.stringify(old),assetIds:[],updated_
  await p.locator('.c').first().click();await p.waitForFunction(()=>document.querySelector('#count').textContent==='1 / 4');assert.match(await p.locator('.s').first().textContent(),/^\d+월 \d+일$/);
  await p.locator('.o').nth(2).click();await p.fill('#f-sub','목표 점수');await p.selectOption('#f-when','6');await p.click('#save');await p.locator('#dlg').waitFor({state:'hidden'});assert.equal(await p.locator('.s').nth(2).textContent(),'목표 점수 · 6월');
  await p.click('#add');await p.fill('#f-name','<b>여행</b>');await p.click('#save');await p.locator('#dlg').waitFor({state:'hidden'});assert.equal((await names(p))[4],'<b>여행</b>');
- await p.locator('.o').nth(1).click();await p.click('#del');await p.locator('#dlg').waitFor({state:'hidden'});assert.deepEqual(await names(p),['요가','토익','학점','<b>여행</b>']);assert.deepEqual(await p.locator('.n').allTextContents(),['1','2','3','4']);
+ await p.locator('.o').nth(1).click();p.once('dialog',d=>d.accept());await p.click('#del');await p.locator('#dlg').waitFor({state:'hidden'});assert.deepEqual(await names(p),['요가','토익','학점','<b>여행</b>']);assert.deepEqual(await p.locator('.n').allTextContents(),['1','2','3','4']);
  await settle(p);kept(await lib(p));
  await p.reload();await p.locator('#list li').nth(3).waitFor();assert.equal((await names(p)).length,4);
  // 다른 기기(맥북)
@@ -50,8 +50,8 @@ const docs0={[PATH]:{revision:3,payload:JSON.stringify(old),assetIds:[],updated_
  // 충돌: 자동으로 덮어쓰지 않음
  await p.evaluate(k=>{const d=JSON.parse(localStorage.getItem('test-firebase-docs')),v=JSON.parse(d[k].payload);v.items.find(i=>i.title==='학점').title='학점 4.0';d[k].payload=JSON.stringify(v);d[k].revision++;localStorage.setItem('test-firebase-docs',JSON.stringify(d))},PATH);
  await p.locator('.c').nth(2).click();await p.locator('#conflict').waitFor();if(SHOTS)await p.screenshot({path:SHOTS+'/conflict.png'});await p.click('[data-use=remote]');await p.locator('#conflict').waitFor({state:'hidden'});assert.equal((await names(p))[2],'학점 4.0');
- // 아르닛 화면과 상호 연결, 계정 분리, 로그아웃
- await p.goto(BASE+'#buckets');await p.locator('#content').getByText('옛 목록').first().waitFor();await p.evaluate(id=>location.hash='#group:'+id,GID);await p.waitForURL(/bucket\.html#/);await p.locator('#list li').nth(99).waitFor();
+ // 아르닛에는 표시되지 않음, 계정 분리, 로그아웃
+ await p.goto(BASE+'#buckets');await p.locator('#content').getByText('옛 목록').first().waitFor();assert.equal(await p.locator('#content').getByText('여행지').count(),0);await p.evaluate(()=>location.hash='#all-items');await p.waitForFunction(()=>document.querySelector('#content').dataset.route==='all-items');const shown=await p.locator('#content').textContent();assert(shown.includes('옛 목표')&&shown.includes('옛 취향')&&!shown.includes('요가')&&!shown.includes('항목 50'));await p.evaluate(()=>location.hash='#trash');await p.waitForFunction(()=>document.querySelector('#content').dataset.route==='trash');assert(!(await p.locator('#content').textContent()).includes('운동'));await p.goto(URL_+'#'+GID);await p.locator('#list li').nth(99).waitFor();
  await p.click('#back');p.once('dialog',d=>d.accept());await p.click('#logout');await p.locator('#login-form').waitFor();assert.equal(await p.locator('#list li').count(),0);
  await p.fill('[name=email]','bob@example.com');await p.fill('[name=password]','test-password');await p.click('.main >> nth=0');await saved(p);await p.getByText('버킷리스트 없음').waitFor();assert.equal(await p.locator('#list li').count(),0);
  assert.deepEqual(errors,[]);console.log('PASS bucket');
