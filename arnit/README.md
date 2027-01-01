@@ -68,3 +68,7 @@ node taste-drawer/tests/forms.cjs
 [모바일 사용성 개선·검사](docs/USABILITY.md) · [Firebase 계정 저장 안내](docs/ACCOUNTS.md) · [단계별 변경과 검사 결과](docs/STAGES.md) · [기존 코드 분석과 데이터 계획](docs/IMPLEMENTATION.md)
 
 디자인: 크림·로즈·브라운 CSS 변수, 로컬 Pretendard 기반 Arnit UI 서브셋(OFL), arnit. 워드마크. `assets/arnit-header.webp`는 화면 장식용 생성 이미지이며 사용자 데이터에 저장하지 않습니다. 테스트용 데이터도 제품에 삽입하지 않습니다.
+
+## 버킷리스트
+
+`bucket.html`은 버킷리스트를 여러 개 만들고 순번 목록으로 관리하는 화면입니다. 아르닛과 같은 계정 보관함을 쓰며 이 화면에서 만든 서랍에는 `view:'simple'`을 기록합니다. 목표 시기는 `targetMonth`(1~12)에 기록합니다. 테스트: `_site`를 만든 뒤 `taste-drawer/tests/server.cjs`를 실행하고 `node arnit/tests/bucket.cjs`.
