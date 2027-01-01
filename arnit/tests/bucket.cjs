@@ -38,13 +38,25 @@ const docs0={[PATH]:{revision:3,payload:JSON.stringify(old),assetIds:[],updated_
  await p.locator('.o').nth(1).click();p.once('dialog',d=>d.accept());await p.click('#del');await p.locator('#dlg').waitFor({state:'hidden'});assert.deepEqual(await names(p),['요가','토익','학점','<b>여행</b>']);assert.deepEqual(await p.locator('.n').allTextContents(),['1','2','3','4']);
  await settle(p);kept(await lib(p));
  await p.reload();await p.locator('#list li').nth(3).waitFor();assert.equal((await names(p)).length,4);
+ // 끌어서 순서 변경(터치): 짧게 쓸면 그대로, 길게 누르면 이동
+ const cdp=await p.context().newCDPSession(p),touch=(type,x,y)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y}]});
+ const at=async(q,n)=>{const b=await q.locator('#list li').nth(n).boundingBox();return [b.x+120,b.y+b.height/2,b.height]};
+ const slide=async(from,to,hold,shot)=>{const [x,y]=await at(p,from),[,y2]=await at(p,to);await touch('touchStart',x,y);await p.waitForTimeout(hold);for(let n=1;n<=8;n++){await touch('touchMove',x,y+(y2-y+(y2>y?8:-8))*n/8);await p.waitForTimeout(16)}if(shot)await p.screenshot({path:shot});await touch('touchEnd');await p.waitForTimeout(500)};
+ const before=await names(p);await slide(0,2,30);assert.deepEqual(await names(p),before);assert.equal(await p.locator('#dlg').isVisible(),false);
+ await slide(0,2,500,SHOTS&&SHOTS+'/drag.png');assert.deepEqual(await names(p),[before[1],before[2],before[0],before[3]]);assert.deepEqual(await p.locator('.n').allTextContents(),['1','2','3','4']);assert.equal(await p.locator('#dlg').isVisible(),false);
+ await slide(2,0,500);assert.deepEqual(await names(p),before);await slide(0,0,500);assert.deepEqual(await names(p),before);await slide(3,0,500);await slide(0,3,500);assert.deepEqual(await names(p),before);
+ await p.click('#back');await p.waitForFunction(()=>document.title==='버킷리스트');await slide(0,1,500);assert.deepEqual(await names(p),['여행지','2027 버킷리스트']);assert.equal(await p.title(),'버킷리스트');await slide(1,0,500);await settle(p);await p.reload();await p.locator('#list li').nth(1).waitFor();assert.deepEqual(await names(p),['2027 버킷리스트','여행지']);await p.locator('.o').first().click();await p.locator('#list li').nth(3).waitFor();
  // 다른 기기(맥북)
  const q=await make(alice,await docs(p),{viewport:{width:1280,height:800},isMobile:false,hasTouch:false});await q.locator('#list li').nth(1).waitFor();await q.locator('.o').first().click();await q.locator('#list li').nth(3).waitFor();await saved(q);assert.deepEqual(await names(q),await names(p));assert.equal((await lib(q)).groups.filter(g=>g.view==='simple'&&!g.deletedAt).length,2);
  await q.click('#add');await q.fill('#f-name','맥북에서 추가');await q.click('#save');await q.locator('#list li').nth(4).waitFor();await settle(q);
+ // 마우스로 끌기, 키보드 이동
+ const mouse=async(from,to)=>{const [x,y]=await at(q,from),[,y2]=await at(q,to);await q.mouse.move(x,y);await q.mouse.down();await q.mouse.move(x,(y+y2)/2,{steps:4});await q.mouse.move(x,y2+(y2>y?6:-6),{steps:4});await q.mouse.up();await q.waitForTimeout(300)};const qn=await names(q);await mouse(4,0);assert.deepEqual(await names(q),[qn[4],...qn.slice(0,4)]);assert.equal(await q.locator('#dlg').isVisible(),false);await q.locator('.o').first().focus();for(let n=1;n<5;n++){await q.keyboard.press('Alt+ArrowDown');await q.waitForFunction(n=>document.activeElement.closest('li')===document.querySelectorAll('#list li')[n],n)}assert.deepEqual(await names(q),qn);await q.locator('.o').first().click();await q.locator('#dlg').waitFor();await q.click('#close');await settle(q);
  await put(p,await docs(q));await p.reload();await p.waitForFunction(()=>document.querySelectorAll('#list li').length===5);assert.equal((await names(p))[4],'맥북에서 추가');
  // 100개
  const many=await docs(q),l=JSON.parse(many[PATH].payload),g=l.groups.find(g=>g.id===GID);for(let n=6;n<=100;n++){l.items.push({...old.items[0],id:'m'+n,title:'항목 '+n,note:''});g.memberIds.push('m'+n)}many[PATH].payload=JSON.stringify(l);many[PATH].revision++;
  await put(p,many);await p.reload();await p.waitForFunction(()=>document.querySelector('#count').textContent==='1 / 100');assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),390);
+ // 화면 끝에서 자동 스크롤
+ {const [x,y]=await at(p,3),all=await names(p);await touch('touchStart',x,y);await p.waitForTimeout(500);await touch('touchMove',x,830);await p.waitForFunction(()=>scrollY>1200);await touch('touchEnd');await p.waitForTimeout(500);const moved=await names(p),to=moved.indexOf(all[3]);assert(to>25,'auto scroll '+to);assert.deepEqual(moved.filter(x=>x!==all[3]),all.filter(x=>x!==all[3]));for(let n=0;n<1;n++)await p.evaluate(()=>scrollTo(0,0))}
  // 서버 저장 실패: 기기에는 남고 표시됨
  await settle(p);await p.evaluate(()=>window.testDenyCloud=true);await p.locator('.c').nth(1).click();await p.locator('#notice').waitFor();assert.equal(await p.locator('#count').textContent(),'2 / 100');await p.evaluate(()=>window.testDenyCloud=false);await p.click('#notice-action');await saved(p);
  // 충돌: 자동으로 덮어쓰지 않음

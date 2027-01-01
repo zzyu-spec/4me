@@ -4,7 +4,7 @@ import {AccountCloud} from './cloud.js?v=sections-1';
 // 이 화면에서 만든 버킷리스트에는 view:'simple'을 기록한다. 아르닛에서 만든 기존 버킷리스트는 아르닛 화면에서만 다룬다.
 const $=id=>document.getElementById(id);
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
-let store=null,cloud,epoch=0,edit=null,current=null,failure='';
+let store=null,cloud,epoch=0,edit=null,current=null,failure='',drag=null;
 
 const lists=s=>s.groups.filter(g=>g.type==='bucket'&&g.view==='simple'&&!g.deletedAt&&!g.archivedAt).sort((a,b)=>a.order-b.order);
 const find=(s,id)=>lists(s).find(g=>g.id===id);
@@ -22,9 +22,10 @@ async function change(fn){
 }
 const go=id=>{location.hash=id?'#'+encodeURIComponent(id):''};
 function route(){const id=decodeURIComponent(location.hash.slice(1))||null;if(id!==current){current=id;scrollTo(0,0)}draw()}
-addEventListener('hashchange',()=>{if(store){for(const d of document.querySelectorAll('#dlg[open],#gdlg[open]'))d.close();route()}});
+addEventListener('hashchange',()=>{drop(false);if(store){for(const d of document.querySelectorAll('#dlg[open],#gdlg[open]'))d.close();route()}});
 for(let m=1;m<13;m++)$('f-when').append(new Option(m+'월',m));
 function draw(){
+  if(drag){drag.redraw=true;return}
   if(!store?.state)return;
   const s=store.state,g=current&&find(s,current);
   if(current&&!g){if(['connecting','syncing'].includes(cloud.phase)){$('list').replaceChildren();$('empty').hidden=true;return}current=null;history.replaceState(null,'',location.pathname);for(const d of document.querySelectorAll('#dlg[open],#gdlg[open]'))d.close()}
@@ -37,7 +38,7 @@ function draw(){
   $('count').textContent=home?'':ratio(list);
   $('empty').hidden=list.length>0||waiting;$('empty-text').textContent=home?'버킷리스트 없음':'항목 없음';$('first').hidden=!home;
   if(home){
-    $('list').replaceChildren(...list.map(x=>{const li=el('li'),open=el('button','o'),title=el('span','t');open.type='button';named(title,x.title);open.append(title,el('span','s',ratio(items(s,x))));open.onclick=()=>go(x.id);li.append(open);return li}));
+    $('list').replaceChildren(...list.map(x=>{const li=el('li'),open=el('button','o'),title=el('span','t');open.type='button';named(title,x.title);open.append(title,el('span','s',ratio(items(s,x))));li.dataset.id=x.id;open.onclick=()=>go(x.id);li.append(open);return li}));
     return;
   }
   $('list').replaceChildren(...list.map((i,index)=>{
@@ -51,6 +52,59 @@ function draw(){
     check.onclick=async()=>{await change(s=>{const t=s.items.find(x=>x.id===i.id);if(!t)return;t.done=!i.done;t.completedAt=t.done?today():null;t.updatedAt=stamp()});$('list').querySelector(`[data-id="${CSS.escape(i.id)}"] .c`)?.focus({preventScroll:true})};
     li.append(open,check);return li;
   }));
+}
+// 순서 변경: 마우스는 바로 끌고, 터치는 길게 누른 뒤 끈다. 짧게 쓸어 넘기면 평소처럼 스크롤된다.
+async function reorder(ids,id){
+  const home=!current,target=current;
+  await change(s=>{
+    if(home){const all=lists(s),rank=new Map(ids.map((x,n)=>[x,n]));all.sort((a,b)=>(rank.get(a.id)??ids.length)-(rank.get(b.id)??ids.length)).forEach((g,n)=>{g.order=n});return}
+    const g=find(s,target);if(!g||!g.memberIds.includes(id))return;
+    const rest=g.memberIds.filter(x=>x!==id),at=ids.indexOf(id),next=ids.slice(at+1).find(x=>rest.includes(x)),previous=ids.slice(0,at).reverse().find(x=>rest.includes(x));
+    rest.splice(next?rest.indexOf(next):previous?rest.indexOf(previous)+1:0,0,id);g.memberIds=rest;g.updatedAt=stamp();
+  });
+}
+function lift(li,y){
+  const rows=[...$('list').children],from=rows.indexOf(li);if(from<0)return;
+  const top=scrollY;drag={li,rows,from,to:from,y,start:y+top,boxes:rows.map(r=>{const b=r.getBoundingClientRect();return {top:b.top+top,height:b.height}}),redraw:false};
+  li.classList.add('lift');$('list').classList.add('sorting');
+  const edge=()=>{if(!drag)return;const over=drag.y<110?drag.y-110:drag.y>innerHeight-90?drag.y-innerHeight+90:0;if(over){scrollBy(0,Math.max(-14,Math.min(14,over/5)));place()}drag.frame=requestAnimationFrame(edge)};
+  drag.frame=requestAnimationFrame(edge);
+}
+function place(){
+  const {rows,from,boxes,li}=drag,own=boxes[from],last=boxes.at(-1);
+  const move=Math.max(boxes[0].top-own.top,Math.min(last.top+last.height-own.top-own.height,drag.y+scrollY-drag.start)),a=own.top+move,b=a+own.height;
+  let to=from;
+  for(let n=from+1;n<rows.length&&b>boxes[n].top+boxes[n].height/2;n++)to=n;
+  for(let n=from-1;n>=0&&a<boxes[n].top+boxes[n].height/2;n--)to=n;
+  li.style.transform=`translateY(${move}px)`;
+  rows.forEach((r,n)=>{const shift=n>from&&n<=to?-1:n<from&&n>=to?1:0;if(r!==li)r.style.transform=shift?`translateY(${shift*own.height}px)`:'';const number=r.querySelector('.n');if(number)number.textContent=(r===li?to:n+shift)+1});
+  drag.to=to;
+}
+function drop(keep){
+  if(!drag)return;
+  const {rows,from,to,frame}=drag;cancelAnimationFrame(frame);drag=null;$('list').classList.remove('sorting');
+  const ids=rows.map(r=>r.dataset.id),id=ids[from];
+  if(keep&&to!==from){ids.splice(to,0,ids.splice(from,1)[0]);reorder(ids,id)}else draw();
+}
+{
+  const list=$('list');let hold=0,press=null;
+  const clear=()=>{clearTimeout(hold);press=null};
+  list.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button===0){const li=e.target.closest('li');if(li)press={li,x:e.clientX,y:e.clientY}}});
+  addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;if(press&&!drag&&Math.abs(e.clientY-press.y)>5)lift(press.li,press.y);if(drag){drag.y=e.clientY;place()}});
+  addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')return;clear();if(drag){addEventListener('click',stop,true);setTimeout(()=>removeEventListener('click',stop,true));drop(true)}});
+  const stop=e=>{e.stopPropagation();e.preventDefault()};
+  list.addEventListener('touchstart',e=>{clear();if(drag){drop(false);return}if(e.touches.length>1)return;const li=e.target.closest('li'),t=e.touches[0];if(!li)return;press={li,x:t.clientX,y:t.clientY};hold=setTimeout(()=>{if(press)lift(press.li,press.y)},350)},{passive:true});
+  addEventListener('touchmove',e=>{const t=e.touches[0];if(drag){if(e.cancelable)e.preventDefault();drag.y=t.clientY;place()}else if(press&&Math.hypot(t.clientX-press.x,t.clientY-press.y)>8)clear()},{passive:false});
+  addEventListener('touchend',e=>{clear();if(drag){if(e.cancelable)e.preventDefault();drop(true)}},{passive:false});
+  addEventListener('touchcancel',()=>{clear();drop(false)});
+  list.addEventListener('contextmenu',e=>{if(drag||press)e.preventDefault()});
+  addEventListener('blur',()=>{clear();drop(false)});
+  addEventListener('keydown',async e=>{
+    if(drag&&e.key==='Escape'){clear();drop(false);return}
+    const li=document.activeElement?.closest?.('#list li');if(!li||!e.altKey||!['ArrowUp','ArrowDown'].includes(e.key))return;
+    e.preventDefault();const ids=[...list.children].map(r=>r.dataset.id),n=ids.indexOf(li.dataset.id),to=n+(e.key==='ArrowUp'?-1:1);if(to<0||to>=ids.length)return;
+    ids.splice(to,0,ids.splice(n,1)[0]);await reorder(ids,li.dataset.id);list.children[to]?.querySelector('.o').focus();
+  });
 }
 function openEditor(i){
   edit=i?i.id:null;
@@ -130,7 +184,7 @@ $('login-form').onsubmit=async e=>{
 $('logout').onclick=async()=>{if(confirm('로그아웃하시겠습니까? 같은 브라우저에서 하루결 계정을 쓰는 다른 사이트도 로그아웃됩니다.'))await cloud.logout()};
 
 async function onAuth(user,message){
-  const turn=++epoch,previous=store;store=null;failure='';
+  drop(false);const turn=++epoch,previous=store;store=null;failure='';
   for(const d of document.querySelectorAll('dialog[open]'))d.close();
   $('list').replaceChildren();await previous?.close();
   if(turn!==epoch)return;
